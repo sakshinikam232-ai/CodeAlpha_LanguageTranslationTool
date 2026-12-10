@@ -1,0 +1,114 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Language Translator</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2ff;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            max-width: 450px;
+            margin: auto;
+        }
+
+        textarea {
+            width: 95%;
+            height: 100px;
+            margin: 10px 0;
+            padding: 8px;
+        }
+
+        select, button {
+            padding: 12px;
+            margin: 8px;
+        }
+
+        button {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h2>🌍 AI Language Translator</h2>
+
+    <textarea id="input"
+        placeholder="Enter your text here"></textarea>
+
+    <br>
+
+    <select id="source">
+        <option value="en">English</option>
+        <option value="mr">Marathi</option>
+        <option value="hi">Hindi</option>
+    </select>
+
+    <select id="target">
+        <option value="mr">Marathi</option>
+        <option value="hi">Hindi</option>
+        <option value="en">English</option>
+    </select>
+
+    <br>
+    <button onclick="translateText()">Translate</button>
+
+    <h3>Translated Text:</h3>
+    <p id="output">Your translation will appear here.</p>
+    <p id="status"></p>
+</div>
+
+<script>
+async function translateText() {
+    const input = document.getElementById("input").value;
+    const source = document.getElementById("source").value;
+    const target = document.getElementById("target").value;
+    const output = document.getElementById("output");
+    const status = document.getElementById("status");
+
+    if (!input.trim()) {
+        status.innerText = "Please enter some text.";
+        return;
+    }
+
+    if (source === target) {
+        output.innerText = input;
+        status.innerText = "Both languages are the same.";
+        return;
+    }
+
+    status.innerText = "Translating...";
+
+    try {
+        const url = "https://api.mymemory.translated.net/get?q="
+            + encodeURIComponent(input)
+            + "&langpair=" + source + "|" + target;
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.responseStatus !== 200) {
+            throw new Error("Translation failed");
+        }
+
+        output.innerText = data.responseData.translatedText;
+        status.innerText = "Translation completed!";
+    } catch (error) {
+        status.innerText = "Translation failed. Please try again.";
+    }
+}
+</script>
+</body>
+</html>
